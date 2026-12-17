@@ -6,7 +6,7 @@ It is a static site (HTML and JavaScript only), served by GitHub Pages.
 
 ## Publishing
 
-Settings → Pages → Build and deployment → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. The site appears at `https://somali-systems.github.io/somali-systems-website/` a minute or two after each push.
+Settings → Pages → Build and deployment → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. The site appears at `https://somali-systems.github.io` a minute or two after each push.
 
 ## Custom domain (later)
 
