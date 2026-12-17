@@ -30,12 +30,10 @@ var HP=null;G.d.forEach(function(d){if(d[0]=='Heliwaa')HP=dec(d[1][0])});
 var FAC=G.f.map(function(f){return{n:f[0],k:f[1],x:f[3],y:f[4]}});
 var HWROLE={trunk:'A',trunk_link:'A',motorway:'A',motorway_link:'A',primary:'A',primary_link:'A',secondary:'B',secondary_link:'B',tertiary:'B',tertiary_link:'B',residential:'C',unclassified:'C',living_street:'C',road:'C',service:'D',track:'D',footway:'E',path:'E',pedestrian:'E',steps:'E',cycleway:'E',bridleway:'E'};
 var PARTS=[];G.h.forEach(function(r){(PARTS[r[2]]=PARTS[r[2]]||[]).push(dec(r[1]))});
-var SOSI=-1;
 var R=(G.hm||[]).map(function(m,i){var ps=PARTS[i]||[],b=[1e9,1e9,-1e9,-1e9];ps.forEach(function(p){for(var j=0;j<p.length;j+=2){b[0]=Math.min(b[0],p[j]);b[1]=Math.min(b[1],p[j+1]);b[2]=Math.max(b[2],p[j]);b[3]=Math.max(b[3],p[j+1])}});
 var rec={i:i,id:'HLW-'+('000'+(i+1)).slice(-4),osm:String(m[0]),hw:m[1],name:m[2],surf:m[3],L:m[4],lanes:m[5],width:m[6],sidewalk:m[7],lit:m[8],oneway:m[9],role:HWROLE[m[1]]||'C',ps:ps,b:b,fac:[]};
 FAC.forEach(function(f){if(f.x<b[0]-.001||f.x>b[2]+.001||f.y<b[1]-.001||f.y>b[3]+.001)return;var d=1e9;ps.forEach(function(p){d=Math.min(d,dline(f.x,f.y,p))});if(d<=75)rec.fac.push({n:f.n,k:f.k,d:Math.round(d)})});
 rec.place=rec.fac.some(function(f){return f.k=='e'})?'SCH':rec.fac.some(function(f){return f.k=='h'})?'HLT':'';
-if(rec.osm=='383710369'){rec.pilot=1;SOSI=i}
 return rec});
 var TOT={n:R.length,km:R.reduce(function(a,r){return a+r.L},0)/1000};
 function surfClass(s){return /^(paved|asphalt|concrete|paving_stones|sett|chipseal)$/.test(s)?'P':/^(unpaved|compacted|gravel|fine_gravel|dirt|earth|ground|sand|mud)$/.test(s)?'U':''}
@@ -52,7 +50,7 @@ function tplLinks(a){return a.map(function(c){return'<a class="tpl" href="#stand
 var TN={'1.1':'Shared street','1.2':'Pedestrian street','1.3':'Two-lane street','1.4':'Four-lane street','1.5':'Market street','1.6':'School street','1.7':'Coastal street','1.8':'Cycle street','4.1':'Grassy centre-running tram','4.2':'Paved tramway','4.3':'Tram mixed with cars','4.4':'Tram-and-cycle street','4.5':'Bus-priority street','4.6':'Car-free transit street'};
 
 /* ---------- page ---------- */
-var el,inn,sel=SOSI>=0?SOSI:0,flt={role:'',place:'',surf:'',q:''},shown=30,cv,MS=null,hov=-1;
+var el,inn,sel=0,flt={role:'',place:'',surf:'',q:''},shown=30,cv,MS=null,hov=-1;
 function rows(){var q=flt.q.trim().toLowerCase();return R.filter(function(r){if(flt.role&&r.role!=flt.role)return false;if(flt.surf&&surfClass(r.surf)!=(flt.surf=='N'?'':flt.surf))return false;if(flt.place=='none'&&r.place)return false;if(flt.place&&flt.place!='none'&&r.place!=flt.place)return false;if(q&&r.id.toLowerCase().indexOf(q)<0&&r.name.toLowerCase().indexOf(q)<0&&r.osm.indexOf(q)<0)return false;return true}).sort(function(a,b){var o={A:0,B:1,C:2,D:3,E:4};return o[a.role]-o[b.role]||b.L-a.L})}
 function tiles(){var ab=km(function(r){return r.role=='A'||r.role=='B'}),nm=cnt(function(r){return!!r.name}),un=km(function(r){return surfClass(r.surf)=='U'});
 return'<div class="tiles">'+
@@ -61,7 +59,7 @@ return'<div class="tiles">'+
 '<div class="tile"><b>'+Math.round(100*un/TOT.km)+'%</b><span>tagged unpaved in OSM, by length</span><i>Only '+fmt(nm)+' of '+fmt(TOT.n)+' features carry a name</i></div>'+
 '<div class="tile pz"><b>0 km</b><span>scanned with LiDAR</span><div class="prog" role="img" aria-label="0 percent surveyed"><s style="width:0"></s></div><i>Survey planned</i></div></div>'}
 function recordCard(){var r=R[sel],ro=ROLE[r.role];
-var h='<div class="card" id="invrec"><div class="rh"><span class="rid">'+r.id+'</span>'+(r.pilot?'<span class="tag" style="margin:0">Pilot Corridor 001</span>':'')+'</div>';
+var h='<div class="card" id="invrec"><div class="rh"><span class="rid">'+r.id+'</span>'+'</div>';
 h+='<h2>'+(r.name?esc(r.name):'Unnamed in OpenStreetMap')+'</h2>';
 h+='<div class="code" aria-label="Street type code">'+roleChip(r.role)+'<span class="cp'+(r.place?'':' q')+'">'+(r.place||'Place ?')+'</span><span class="cp q">Width ?</span><span class="cp q">'+(surfText(r.surf)?'OSM: '+surfText(r.surf).toLowerCase():'Surface ?')+'</span></div>';
 h+='<table class="zt kv"><tbody>';
@@ -78,7 +76,6 @@ h+='<tr><th>Condition</th><td>'+PEND+'</td></tr>';
 h+='<tr><th>Flags</th><td>'+PEND+'</td></tr>';
 h+='</tbody></table>';
 h+='<h3 style="margin-top:14px">Candidate templates</h3><p class="sm mut" style="margin-bottom:6px">Indicative, from network role only. Measured width decides which ones fit.</p><div>'+tplLinks(ro.tpl)+'</div>';
-if(r.pilot)h+='<p style="margin:12px 0 0"><button class="btn" data-go="corridor">Open Pilot Corridor 001</button></p>';
 return h+'</div>'}
 function tableRows(){var L=rows(),h='';L.slice(0,shown).forEach(function(r){h+='<tr data-i="'+r.i+'"'+(r.i==sel?' aria-selected="true"':'')+' tabindex="0"><td><b>'+r.id+'</b>'+(r.name?'<br><span class="sm mut">'+esc(r.name)+'</span>':'')+'</td><td>'+roleChip(r.role)+'</td><td>'+(r.place?esc(placeName(r.place)):'<span class="pend">Pending</span>')+'</td><td class="num">'+fmt(r.L)+'</td><td>'+PEND+'</td><td>'+(surfText(r.surf)||NREC)+'</td><td>'+PEND+'</td></tr>'});
 return{h:h,n:L.length}}
