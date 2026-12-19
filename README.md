@@ -6,7 +6,24 @@ It is a static site (HTML and JavaScript only), served by GitHub Pages.
 
 ## Publishing
 
-Settings → Pages → Build and deployment → Source: **Deploy from a branch**, branch `main`, folder `/ (root)`. The site appears at `https://somali-systems.github.io` a minute or two after each push.
+The site is published by the **Publish site** GitHub Action (`.github/workflows/pages.yml`) on every push to `main`.
+
+One-time setting: Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+
+`index.html` is the only page source. `tools/build-site.sh` copies it into one folder per section, so every section has its own address that visitors can bookmark and that Cloudflare Web Analytics counts separately:
+
+| Section | Address |
+| --- | --- |
+| Somalia | `/` (also `/somalia/`) |
+| Mogadishu | `/mogadishu/` |
+| Heliwaa | `/heliwaa/` |
+| Street inventory | `/inventory/` |
+| Street design templates | `/standards/` (a template: `/standards/#8.1`) |
+| Contact | `/contact/` |
+
+Old links such as `/#district` or `/#contact` still work and switch to the new address.
+
+To preview locally: run `tools/build-site.sh`, then `cd _site && python3 -m http.server`, and open http://localhost:8000.
 
 ## Custom domain (later)
 
